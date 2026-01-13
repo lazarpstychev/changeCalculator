@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <title>Ресто BGN / EUR</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+        }
+        .box {
+            max-width: 450px;
+            margin: 40px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        label {
+            margin-top: 10px;
+            display: block;
+        }
+        select, input, button {
+            width: 100%;
+            margin-top: 5px;
+            padding: 8px;
+        }
+        button {
+            margin-top: 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Калкулатор за ресто</h2>
+
+    <!-- Цена -->
+    <label>Цена:</label>
+    <input type="number" id="price" step="0.01">
+    <select id="priceCurrency">
+        <option value="BGN">Лева (BGN)</option>
+        <option value="EUR">Евро (EUR)</option>
+    </select>
+
+    <!-- Плащане -->
+    <label>Платена сума:</label>
+    <input type="number" id="paid" step="0.01">
+    <select id="paidCurrency">
+        <option value="BGN">Лева (BGN)</option>
+        <option value="EUR">Евро (EUR)</option>
+    </select>
+
+    <!-- Ресто -->
+    <label>Ресто в:</label>
+    <select id="changeCurrency">
+        <option value="BGN">Лева (BGN)</option>
+        <option value="EUR">Евро (EUR)</option>
+    </select>
+
+    <button onclick="calculate()">Изчисли ресто</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+const RATE = 1.95583; // 1 EUR = 1.95583 BGN
+
+function toBGN(amount, currency) {
+    return currency === "EUR" ? amount * RATE : amount;
+}
+
+function fromBGN(amount, currency) {
+    return currency === "EUR" ? amount / RATE : amount;
+}
+
+function calculate() {
+    const price = parseFloat(document.getElementById("price").value);
+    const paid = parseFloat(document.getElementById("paid").value);
+
+    const priceCurrency = document.getElementById("priceCurrency").value;
+    const paidCurrency = document.getElementById("paidCurrency").value;
+    const changeCurrency = document.getElementById("changeCurrency").value;
+
+    const result = document.getElementById("result");
+
+    if (isNaN(price) || isNaN(paid)) {
+        result.textContent = "Моля, въведи валидни суми.";
+        return;
+    }
+
+    const priceBGN = toBGN(price, priceCurrency);
+    const paidBGN = toBGN(paid, paidCurrency);
+
+    if (paidBGN < priceBGN) {
+        result.textContent = "Недостатъчно платена сума.";
+        return;
+    }
+
+    const changeBGN = paidBGN - priceBGN;
+    const change = fromBGN(changeBGN, changeCurrency);
+
+    const symbol = changeCurrency === "EUR" ? "€" : "лв.";
+
+    result.textContent = `Ресто: ${change.toFixed(2)} ${symbol}`;
+}
+</script>
+
+</body>
+</html>
